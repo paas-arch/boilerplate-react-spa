@@ -34,7 +34,10 @@ const prompts = [
 
 const steps = [
   ['Вставьте промпт в агента', 'Он перепишет страницу и сам проверит, что всё собирается.'],
-  ['Скажите «закоммить и запушь»', 'Агент отправит код в main, панель увидит его в окне раскатки.'],
+  [
+    'Скажите «открой PR и смержи»',
+    'Агент отправит код в main через PR, панель увидит его в окне раскатки.',
+  ],
   [
     'Нажмите «Раскатить» в панели',
     'Панель соберёт версию и через несколько минут откроет её по этому адресу.',
@@ -80,7 +83,7 @@ function FooterLink({ href, children }: { href: string; children: ReactNode }) {
     <a
       href={href}
       target="_blank"
-      rel="noreferrer"
+      rel="noopener noreferrer"
       className="text-muted-foreground hover:text-foreground hover:underline"
     >
       {children}
@@ -183,13 +186,13 @@ export function HomePage() {
               </div>
               <div className="flex gap-3 *:max-lg:flex-1">
                 <Button asChild variant="secondary" size="lg">
-                  <a href={PANEL_URL} target="_blank" rel="noreferrer">
+                  <a href={PANEL_URL} target="_blank" rel="noopener noreferrer">
                     Открыть панель
                     <ArrowUpRight data-icon="inline-end" />
                   </a>
                 </Button>
                 <Button asChild variant="outline" size="lg">
-                  <a href={DOCS_URL} target="_blank" rel="noreferrer">
+                  <a href={DOCS_URL} target="_blank" rel="noopener noreferrer">
                     Документация
                   </a>
                 </Button>
@@ -272,7 +275,7 @@ export function HomePage() {
                 <a
                   href={FSD_DOCS_URL}
                   target="_blank"
-                  rel="noreferrer"
+                  rel="noopener noreferrer"
                   className="flex items-center gap-1.5 text-sm font-medium text-brand hover:underline"
                 >
                   Документация FSD

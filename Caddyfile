@@ -22,9 +22,17 @@
 
 	handle {
 		root * /srv
+		encode zstd gzip
+		header {
+			X-Content-Type-Options "nosniff"
+			Referrer-Policy "strict-origin-when-cross-origin"
+		}
 		# Файлы сборки с хешем в имени не меняются: браузер может хранить их долго.
 		header /assets/* Cache-Control "public, max-age=31536000, immutable"
-		header / Cache-Control "no-cache"
+		# Всё остальное, включая index.html на любом адресе страницы, браузер сверяет каждый раз:
+		# иначе после релиза откроется старая страница со ссылками на удалённые файлы — белый экран.
+		@notAssets not path /assets/*
+		header @notAssets Cache-Control "no-cache"
 		try_files {path} /index.html
 		file_server
 	}
