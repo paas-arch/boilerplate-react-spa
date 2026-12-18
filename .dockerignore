@@ -3,3 +3,9 @@ dist
 coverage
 .git
 *.local
+*.tsbuildinfo
+.agents
+.claude
+.github
+.idea
+.vscode

@@ -3,7 +3,7 @@ import type { ApiSchemas } from './types'
 type ErrorResponse = ApiSchemas['JSendError']
 
 type RequestOptions = {
-  method?: 'GET' | 'POST' | 'DELETE'
+  method?: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE'
   body?: unknown
   signal?: AbortSignal
 }
@@ -31,14 +31,16 @@ function isErrorResponse(value: unknown): value is ErrorResponse {
 
 export async function apiRequest<T>(path: string, options: RequestOptions = {}): Promise<T> {
   const { method = 'GET', body, signal } = options
+  // FormData (загрузка файлов) уходит как есть: границу multipart браузер ставит сам.
+  const isForm = body instanceof FormData
   const response = await fetch(path, {
     method,
     signal,
     headers: {
       Accept: 'application/json',
-      ...(body === undefined ? {} : { 'Content-Type': 'application/json' }),
+      ...(body === undefined || isForm ? {} : { 'Content-Type': 'application/json' }),
     },
-    ...(body === undefined ? {} : { body: JSON.stringify(body) }),
+    ...(body === undefined ? {} : { body: isForm ? body : JSON.stringify(body) }),
   })
   const data: unknown = await response.json().catch(() => null)
 

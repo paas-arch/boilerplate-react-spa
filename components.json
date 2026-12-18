@@ -12,7 +12,7 @@
   },
   "aliases": {
     "components": "@/shared",
-    "utils": "@/shared/lib/utils",
+    "utils": "cn",
     "ui": "@/shared/ui",
     "lib": "@/shared/lib",
     "hooks": "@/shared/hooks"

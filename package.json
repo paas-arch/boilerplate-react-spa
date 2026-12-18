@@ -12,7 +12,7 @@
     "lint": "eslint . && steiger src",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "verify": "yarn lint && yarn format:check && yarn test && yarn build"
+    "verify": "yarn api:generate && yarn lint && yarn format:check && yarn test && yarn build"
   },
   "dependencies": {
     "@fontsource/ibm-plex-mono": "^5.3.0",
