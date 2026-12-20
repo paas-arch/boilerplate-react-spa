@@ -1,0 +1,49 @@
+# Проверка договора образа (раздел «Договор с панелью» в AGENTS.md): запускается, только когда PR меняет то, из чего собирается образ.
+name: image
+
+on:
+  pull_request:
+    paths:
+      - Dockerfile
+      - Caddyfile
+      - .dockerignore
+      - .github/workflows/image.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  image:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - uses: docker/setup-qemu-action@v3
+      - uses: docker/setup-buildx-action@v4
+
+      # Как при сборке версии: обе платформы. Не собралось под одну из них — версия не соберётся.
+      - name: Сборка под amd64 и arm64
+        run: docker buildx build --platform linux/amd64,linux/arm64 --target web .
+
+      - name: Образ для запуска
+        run: docker buildx build --load --target web -t check/web .
+
+      # Сервер запускает процесс от пользователя 65532.
+      - name: Приложение от пользователя 65532 отвечает на /health и отдаёт страницу
+        run: |
+          docker run -d --name web -p 8080:8080 --user 65532:65532 check/web
+          for _ in $(seq 30); do
+            if curl -fsS http://127.0.0.1:8080/health; then
+              curl -fsS -o /dev/null http://127.0.0.1:8080/ && exit 0
+              echo "/health отвечает, а главная страница — нет"
+              break
+            fi
+            sleep 1
+          done
+          echo "Приложение не ответило за 30 секунд. Лог процесса:"
+          docker logs web
+          exit 1
