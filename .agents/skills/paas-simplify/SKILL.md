@@ -5,7 +5,7 @@ description: "Чистка изменённого кода перед PR: пер
 
 # Simplify
 
-Улучшает изменённый код, ошибки не ищет. Порядок перед PR: `yarn verify` → **paas-simplify** → `yarn verify` → push и PR.
+Улучшает изменённый код, ошибки не ищет. Порядок перед PR: `yarn verify` → **paas-simplify** → `yarn verify` → `paas-accept` → push и PR.
 
 ## 1. Собрать diff
 
